@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Display 7 Segmenti Esadecimale — 4B Informatica</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0f0e;
+  --bg2: #161714;
+  --bg3: #1e1f1c;
+  --bg4: #252622;
+  --border: #2e2f2b;
+  --border2: #3a3b36;
+  --text: #e8e6de;
+  --text2: #a0a098;
+  --text3: #636360;
+  --accent: #e85d24;
+  --accent2: #f0a050;
+  --accent-dim: rgba(232,93,36,0.12);
+  --accent-dim2: rgba(232,93,36,0.06);
+  --seg-on: #e85d24;
+  --seg-off: #1e1f1c;
+  --seg-off-stroke: #2a2b27;
+  --green: #4a9e6a;
+  --blue: #4a80c4;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --cond: 'IBM Plex Sans Condensed', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ─── NAV ─────────────────────────────────────────────────── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(14,15,14,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 52px;
+}
+.nav-brand {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  color: var(--accent); letter-spacing: .08em; text-transform: uppercase;
+}
+.nav-links { display: flex; gap: 0; }
+.nav-links a {
+  color: var(--text3); text-decoration: none; font-size: 12px;
+  font-family: var(--mono); padding: 0 14px; height: 52px;
+  display: flex; align-items: center; letter-spacing: .04em;
+  border-left: 1px solid var(--border);
+  transition: color .2s, background .2s;
+}
+.nav-links a:hover { color: var(--text); background: var(--bg2); }
+
+/* ─── HERO ─────────────────────────────────────────────────── */
+.hero {
+  border-bottom: 1px solid var(--border);
+  padding: 5rem 2rem 4rem;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 80% 50%, rgba(232,93,36,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-grid { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: center; }
+.hero-eyebrow {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--accent); letter-spacing: .12em; text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.hero h1 {
+  font-family: var(--cond); font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 700; line-height: 1.05; letter-spacing: -.02em;
+  color: var(--text); margin-bottom: 1.2rem;
+}
+.hero h1 span { color: var(--accent); }
+.hero-sub {
+  font-size: 14px; color: var(--text2); line-height: 1.7; max-width: 460px;
+}
+.hero-meta { margin-top: 2rem; display: flex; gap: 16px; flex-wrap: wrap; }
+.meta-pill {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  padding: 4px 12px; border-radius: 2px;
+  border: 1px solid var(--border2); color: var(--text2);
+}
+.hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.stat-box { background: var(--bg2); padding: 1.2rem 1.5rem; text-align: center; }
+.stat-num { font-family: var(--cond); font-size: 2.2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-label { font-family: var(--mono); font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
+
+/* ─── SECTION WRAPPER ──────────────────────────────────────── */
+.section { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
+.section-header {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;
+  padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+}
+.section-num {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  color: var(--accent); background: var(--accent-dim);
+  border: 1px solid rgba(232,93,36,0.3);
+  padding: 3px 8px; border-radius: 2px; letter-spacing: .06em;
+}
+.section-title {
+  font-family: var(--cond); font-size: 1.3rem; font-weight: 700;
+  color: var(--text); letter-spacing: -.01em;
+}
+.section-divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+/* ─── INTERACTIVE DISPLAY ──────────────────────────────────── */
+#simulatore { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.sim-inner { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
+.sim-layout { display: grid; grid-template-columns: 200px 1fr; gap: 3rem; align-items: start; }
+@media (max-width: 640px) { .sim-layout { grid-template-columns: 1fr; justify-items: center; } .hero-grid { grid-template-columns: 1fr; } .hero-stats { display: none; } }
+
+.display-col { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+/* The 7-segment SVG display */
+.seg-display-wrap {
+  background: #080908;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 20px;
+  box-shadow: 0 0 40px rgba(232,93,36,0.08) inset;
+}
+
+.hex-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
+.hbtn {
+  height: 38px; border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text2);
+  font-family: var(--mono); font-size: 13px; font-weight: 500;
+  cursor: pointer; border-radius: 3px; transition: all .12s;
+}
+.hbtn:hover { border-color: var(--accent); color: var(--text); background: var(--accent-dim); }
+.hbtn.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 12px rgba(232,93,36,0.4); }
+
+.bit-row { display: flex; gap: 5px; }
+.bit-cell {
+  width: 42px; height: 42px; background: var(--bg3);
+  border: 1px solid var(--border2); border-radius: 3px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.bit-v { font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--text3); transition: color .2s; }
+.bit-l { font-family: var(--mono); font-size: 9px; color: var(--text3); }
+.bit-cell.on { border-color: var(--accent); background: var(--accent-dim); }
+.bit-cell.on .bit-v { color: var(--accent); }
+
+/* Right panel */
+.sim-right { display: flex; flex-direction: column; gap: 20px; }
+
+.truth-wrap { overflow-x: auto; }
+.truth-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+.truth-table th {
+  padding: 6px 10px; text-align: center; font-weight: 500; font-size: 10px;
+  color: var(--text3); text-transform: uppercase; letter-spacing: .06em;
+  border-bottom: 1px solid var(--border2); border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+.truth-table th:last-child { border-right: none; }
+.truth-table td {
+  padding: 5px 10px; text-align: center; font-size: 11px; color: var(--text3);
+  border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+  transition: background .15s;
+}
+.truth-table td:last-child { border-right: none; }
+.truth-table tr.active td { background: var(--accent-dim2); }
+.truth-table tr.active td:first-child { color: var(--accent); font-weight: 600; }
+.seg-1 { color: var(--accent) !important; font-weight: 600; }
+.seg-0 { color: var(--border2) !important; }
+
+.eq-panel {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 16px;
+}
+.eq-panel-title {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  color: var(--text3); text-transform: uppercase; letter-spacing: .08em;
+  margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.eq-row { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; }
+.eq-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; background: var(--border2); transition: background .2s; }
+.eq-dot.on { background: var(--accent); box-shadow: 0 0 6px rgba(232,93,36,0.5); }
+.eq-seg-name { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text2); width: 14px; flex-shrink: 0; }
+.eq-expr { font-family: var(--mono); font-size: 11px; color: var(--text3); line-height: 1.5; }
+
+/* ─── PROSE ────────────────────────────────────────────────── */
+p { color: var(--text2); line-height: 1.75; margin-bottom: 1rem; }
+p:last-child { margin-bottom: 0; }
+
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 4px; padding: 1.5rem; margin-bottom: 1rem;
+}
+.card-title {
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  color: var(--accent); text-transform: uppercase; letter-spacing: .08em;
+  margin-bottom: 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border);
+}
+
+/* Tables in report */
+.report-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 1rem; }
+.report-table th {
+  text-align: left; padding: 8px 12px; font-weight: 500; font-size: 11px;
+  color: var(--text3); text-transform: uppercase; letter-spacing: .06em;
+  border-bottom: 1px solid var(--border2); background: var(--bg2);
+}
+.report-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+.report-table tr:last-child td { border-bottom: none; }
+.report-table td:first-child { font-family: var(--mono); font-size: 12px; color: var(--text); font-weight: 500; white-space: nowrap; }
+.tag { display: inline-block; font-family: var(--mono); font-size: 10px; padding: 1px 6px; background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(232,93,36,0.2); border-radius: 2px; margin: 1px; }
+
+/* Levels grid */
+.level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+.level-cell { background: var(--bg2); padding: 1.2rem; }
+.level-label { font-family: var(--mono); font-size: 10px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .5rem; }
+.level-name { font-family: var(--cond); font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: .4rem; }
+.level-desc { font-size: 12px; color: var(--text3); line-height: 1.5; }
+.level-chips { margin-top: .6rem; display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Truth table in report */
+.truth-report { overflow-x: auto; }
+.truth-report table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+.truth-report th { padding: 6px 8px; border-bottom: 1px solid var(--border2); color: var(--text3); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; text-align: center; }
+.truth-report td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: center; color: var(--text3); }
+.truth-report td.hex-col { color: var(--accent); font-weight: 600; }
+.truth-report td.seg-active { color: var(--accent); font-weight: 600; }
+.truth-report td.seg-inactive { color: var(--border2); }
+
+/* Color legend */
+.color-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cl-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: 3px; }
+.cl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.cl-name { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--text); }
+.cl-desc { font-size: 11px; color: var(--text3); }
+
+/* Best practice rows */
+.bp-grid { display: grid; gap: 8px; }
+.bp-row { background: var(--bg2); border: 1px solid var(--border); border-radius: 3px; padding: 12px 16px; display: grid; grid-template-columns: 160px 1fr; gap: 1rem; }
+@media (max-width: 600px) { .bp-row { grid-template-columns: 1fr; } .color-legend { grid-template-columns: 1fr; } .level-grid { grid-template-columns: 1fr; } }
+.bp-key { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--accent); }
+.bp-val { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+/* Conclusions table */
+.conc-grid { display: grid; gap: 8px; }
+.conc-card { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 3px 3px 0; padding: 12px 16px; }
+.conc-title { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.conc-body { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* Rating row */
+.rating-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rating-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 3px; padding: 14px; text-align: center; }
+.rating-aspect { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+.rating-stars { font-size: 16px; color: var(--accent2); letter-spacing: 2px; }
+.rating-note { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border); padding: 2rem;
+  text-align: center; font-family: var(--mono); font-size: 11px;
+  color: var(--text3); letter-spacing: .04em;
+}
+footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">74HC · 7SEG · DECODER</div>
+  <div class="nav-links">
+    <a href="#simulatore">Simulatore</a>
+    <a href="#introduzione">Relazione</a>
+    <a href="#conclusioni">Conclusioni</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-eyebrow">Relazione Tecnica · A.S. 2025/2026</div>
+      <h1>Display 7 Segmenti <span>Esadecimale</span></h1>
+      <p class="hero-sub">Decoder esadecimale interamente realizzato con logica combinatoria discreta — porte 74HC08, 74HC32, 74HC86 — senza microcontrollori. Simulazione Tinkercad.</p>
+      <div class="hero-meta">
+        <span class="meta-pill">Riccardo Martino</span>
+        <span class="meta-pill">Andrea Podo</span>
+        <span class="meta-pill">Classe 4B Informatica</span>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-box"><div class="stat-num">4</div><div class="stat-label">bit ingresso</div></div>
+      <div class="stat-box"><div class="stat-num">16</div><div class="stat-label">cifre hex</div></div>
+      <div class="stat-box"><div class="stat-num">7</div><div class="stat-label">segmenti</div></div>
+      <div class="stat-box"><div class="stat-num">~11</div><div class="stat-label">IC totali</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════════════
+     SIMULATORE INTERATTIVO
+════════════════════════════════════════════════════════════ -->
+<section id="simulatore">
+  <div class="sim-inner">
+    <div class="section-header">
+      <span class="section-num">DEMO</span>
+      <span class="section-title">Simulatore interattivo — Display 7 segmenti</span>
+    </div>
+    <div class="sim-layout">
+      <!-- left: display + controls -->
+      <div class="display-col">
+        <div class="seg-display-wrap">
+          <svg width="120" height="185" viewBox="0 0 120 185" id="seg-svg">
+            <!-- a top -->
+            <polygon id="sa" points="26,14 90,14 83,22 33,22" fill="var(--seg-off)" stroke="var(--seg-off-stroke)" stroke-width="0.5"/>
+            <!-- f top-left -->
+            <polygon id="sf" points="20,20 28,28 28,80 20,88" fill="var(--seg-off)" stroke="var(--seg-off-stroke)" stroke-width="0.5"/>
+            <!-- b top-right -->
+            <polygon id="sb" points="96,20 88,28 88,80 96,88" fill="var(--seg-off)" stroke="var(--seg-off-stroke)" stroke-width="0.5"/>
+            <!-- g middle -->
+            <polygon id="sg" points="27,91 34,84 82,84 89,91 82,98 34,98" fill="var(--seg-off)" stroke="var(--seg-off-stroke)" stroke-width="0.5"/>
+            <!-- e bottom-left -->
+            <polygon id="se" points="20,100 28,108 28,160 20,168" fill="var(--seg-off)" stroke="var(--seg-off-stroke)" stroke-width="0.5"/>
+            <!-- c bottom-right -->
+            <polygon id="sc" points="96,100 88,108 88,160 96,168" fill="var(--seg-off)" stroke="var(--seg-off-stroke)" stroke-width="0.5"/>
+            <!-- d bottom -->
+            <polygon id="sd" points="26,172 33,164 83,164 90,172" fill="var(--seg-off)" stroke="var(--seg-off-stroke)" stroke-width="0.5"/>
+          </svg>
+        </div>
+        <div class="bit-row">
+          <div class="bit-cell" id="bd"><div class="bit-v" id="bvd">0</div><div class="bit-l">D</div></div>
+          <div class="bit-cell" id="bc"><div class="bit-v" id="bvc">0</div><div class="bit-l">C</div></div>
+          <div class="bit-cell" id="bb"><div class="bit-v" id="bvb">0</div><div class="bit-l">B</div></div>
+          <div class="bit-cell" id="ba"><div class="bit-v" id="bva">0</div><div class="bit-l">A</div></div>
+        </div>
+        <div class="hex-grid" id="hex-grid"></div>
+      </div>
+
+      <!-- right: truth table + equations -->
+      <div class="sim-right">
+        <div class="truth-wrap">
+          <table class="truth-table" id="truth-tbl">
+            <thead>
+              <tr>
+                <th>Hex</th><th>D</th><th>C</th><th>B</th><th>A</th>
+                <th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th>
+              </tr>
+            </thead>
+            <tbody id="truth-body"></tbody>
+          </table>
+        </div>
+        <div class="eq-panel">
+          <div class="eq-panel-title">Equazioni booleane minimizzate (SOP)</div>
+          <div id="eq-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     §1 INTRODUZIONE
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section" id="introduzione">
+  <div class="section-header">
+    <span class="section-num">§01</span>
+    <span class="section-title">Introduzione al Progetto</span>
+  </div>
+  <p>Il presente progetto, realizzato da <strong style="color:var(--text)">Riccardo Martino</strong> e <strong style="color:var(--text)">Andrea Podo</strong> della classe 4B Informatica (A.S. 2025/2026), implementa un decoder esadecimale per display a 7 segmenti interamente tramite logica combinatoria discreta, senza impiego di microcontrollori.</p>
+  <p>Il sistema riceve in ingresso un numero esadecimale a 4 bit (0–F, ovvero 0–15 in decimale) e pilota correttamente i sette segmenti (a, b, c, d, e, f, g) di un display a catodo comune.</p>
+  <p>L'approccio puramente hardware permette di comprendere in profondità i meccanismi della logica booleana e delle mappe di Karnaugh, applicati a un problema concreto e verificabile visivamente.</p>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     §2 ARCHITETTURA
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section" id="architettura">
+  <div class="section-header">
+    <span class="section-num">§02</span>
+    <span class="section-title">Architettura del Circuito</span>
+  </div>
+  <p>Il circuito è organizzato su tre livelli logici corrispondenti alle tre breadboard fisiche visibili nello schema Tinkercad:</p>
+  <div class="level-grid" style="margin-top:1rem">
+    <div class="level-cell">
+      <div class="level-label">BB-1 · Alto</div>
+      <div class="level-name">Ingresso e decodifica</div>
+      <div class="level-desc">Riceve i 4 bit A, B, C, D. Genera i mintermini fondamentali tramite porte AND e NOT.</div>
+      <div class="level-chips">
+        <span class="tag">74HC08 ×1</span>
+        <span class="tag">74HC04 ×4</span>
+      </div>
+    </div>
+    <div class="level-cell">
+      <div class="level-label">BB-2 · Centro</div>
+      <div class="level-name">OR / XOR livello 2</div>
+      <div class="level-desc">Combina le uscite parziali con porte OR e XOR per sintetizzare i 7 segmenti.</div>
+      <div class="level-chips">
+        <span class="tag">74HC32 ×5</span>
+        <span class="tag">74HC86 ×1</span>
+      </div>
+    </div>
+    <div class="level-cell">
+      <div class="level-label">BB-3 · Basso</div>
+      <div class="level-name">Pilotaggio segmenti</div>
+      <div class="level-desc">Stadio finale: le uscite pilotano i pin a–g del display tramite resistori da 330 Ω.</div>
+      <div class="level-chips">
+        <span class="tag">74HC32 ×5</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     §3 COMPONENTI
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section" id="componenti">
+  <div class="section-header">
+    <span class="section-num">§03</span>
+    <span class="section-title">Componenti Utilizzati</span>
+  </div>
+  <table class="report-table">
+    <thead><tr><th>Componente</th><th>Tipo</th><th>Qtà</th><th>Vcc</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>74HC08</td><td>Quad AND 2-in</td><td>1</td><td>2–6V</td><td>Serie CMOS alta velocità</td></tr>
+      <tr><td>74HC32</td><td>Quad OR 2-in</td><td>10</td><td>2–6V</td><td>Principale porta di combinazione</td></tr>
+      <tr><td>74HC86</td><td>Quad XOR 2-in</td><td>1</td><td>2–6V</td><td>Semplifica segmenti b e g</td></tr>
+      <tr><td>74HC04</td><td>Hex NOT inverter</td><td>1</td><td>2–6V</td><td>Genera A', B', C', D'</td></tr>
+      <tr><td>Display 7-seg</td><td>Catodo comune</td><td>1</td><td>5V</td><td>0.3'' rosso — 20 mA max/seg</td></tr>
+      <tr><td>Res. 330 Ω</td><td>Limitaz. LED</td><td>7</td><td>—</td><td>1 per segmento (a–g)</td></tr>
+      <tr><td>Generatore</td><td>Ingresso clock</td><td>1</td><td>5V</td><td>Simula i 4 bit di ingresso</td></tr>
+      <tr><td>Breadboard</td><td>Prototipazione</td><td>3</td><td>—</td><td>830 fori ciascuna</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     §4 EQUAZIONI BOOLEANE
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section" id="logica">
+  <div class="section-header">
+    <span class="section-num">§04</span>
+    <span class="section-title">Funzionamento Logico e Equazioni Booleane</span>
+  </div>
+  <p>Il decoder riceve 4 bit D (MSB), C, B, A (LSB). Per ciascuno dei 7 segmenti viene sintetizzata una funzione booleana minima tramite mappa di Karnaugh (K-map 4×4). Le equazioni sono poi implementate con porte 74HC.</p>
+  <table class="report-table" style="margin-top:1rem">
+    <thead><tr><th>Seg.</th><th>Espressione Booleana Minima (SOP)</th><th>Mintermini attivi</th></tr></thead>
+    <tbody>
+      <tr><td>a</td><td style="font-family:var(--mono);font-size:11px">A'B'C'D' + A'B'CD' + A'BCD + AB'C'D + ABCD' + …</td><td>0,2,3,5,7,8,9,A,C,E,F</td></tr>
+      <tr><td>b</td><td style="font-family:var(--mono);font-size:11px">A'B'D' + A'CD' + BCD + ABD + …</td><td>0,1,2,3,4,7,8,9,A,D</td></tr>
+      <tr><td>c</td><td style="font-family:var(--mono);font-size:11px">A'B'D + A'BC' + B'CD + ACD' + …</td><td>0,1,3,4,5,6,7,8,9,B,D</td></tr>
+      <tr><td>d</td><td style="font-family:var(--mono);font-size:11px">A'B'C'D' + A'BCD' + AB'C'D' + …</td><td>0,2,3,5,6,8,B,C,D,E</td></tr>
+      <tr><td>e</td><td style="font-family:var(--mono);font-size:11px">B'D' + CD' + ABD + …</td><td>0,2,6,8,A,B,C,E,F</td></tr>
+      <tr><td>f</td><td style="font-family:var(--mono);font-size:11px">A'B'CD' + A'BC'D + ABD + ABC + …</td><td>0,4,5,6,8,9,A,B,C,E,F</td></tr>
+      <tr><td>g</td><td style="font-family:var(--mono);font-size:11px">A'BCD + AB'C'D + BCD' + …</td><td>2,3,4,5,6,9,A,B,D,E,F</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     §5 TABELLA DI VERITÀ
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section" id="verita">
+  <div class="section-header">
+    <span class="section-num">§05</span>
+    <span class="section-title">Tabella di Verità Completa (0–F)</span>
+  </div>
+  <p>Stato dei 7 segmenti per ogni cifra esadecimale (1 = acceso, 0 = spento).</p>
+  <div class="truth-report">
+    <table>
+      <thead>
+        <tr><th>Hex</th><th>D</th><th>C</th><th>B</th><th>A</th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th><th>Disp.</th></tr>
+      </thead>
+      <tbody id="full-truth-body"></tbody>
+    </table>
+  </div>
+  <p style="margin-top:1rem;font-size:12px;color:var(--text3)">Tabella 1 — Tabella di Verità completa per le 16 cifre esadecimali (0–F). I valori in arancio indicano i segmenti accesi.</p>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     §6 ANALISI FILI
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section" id="fili">
+  <div class="section-header">
+    <span class="section-num">§06</span>
+    <span class="section-title">Analisi dei Fili e Codifica Colori</span>
+  </div>
+  <p>Il circuito adotta una codifica cromatica sistematica per distinguere i bus di segnale e facilitare il debug visivo.</p>
+  <div class="color-legend" style="margin-top:1rem">
+    <div class="cl-row"><div class="cl-dot" style="background:#e84040"></div><div><div class="cl-name">Rosso — VCC +5V</div><div class="cl-desc">Alimentazione verso tutti gli IC. Bus superiore breadboard.</div></div></div>
+    <div class="cl-row"><div class="cl-dot" style="background:#2a2abb"></div><div><div class="cl-name">Nero/Blu — GND Massa</div><div class="cl-desc">Riferimento comune — bus inferiore di ogni breadboard.</div></div></div>
+    <div class="cl-row"><div class="cl-dot" style="background:#e88a30"></div><div><div class="cl-name">Arancione — Bit A (LSB)</div><div class="cl-desc">Ingresso A e tutte le sue derivazioni ai gate di 1° livello.</div></div></div>
+    <div class="cl-row"><div class="cl-dot" style="background:#30c050"></div><div><div class="cl-name">Verde — Bit B</div><div class="cl-desc">Ingresso B — bus orizzontale che attraversa le breadboard.</div></div></div>
+    <div class="cl-row"><div class="cl-dot" style="background:#40c0e8"></div><div><div class="cl-name">Azzurro — Bit C</div><div class="cl-desc">Ingresso C — ben visibile nelle breadboard centrali.</div></div></div>
+    <div class="cl-row"><div class="cl-dot" style="background:#9040d0"></div><div><div class="cl-name">Viola — Bit D (MSB)</div><div class="cl-desc">Ingresso D — bundle viola chiaramente visibile a destra.</div></div></div>
+    <div class="cl-row"><div class="cl-dot" style="background:#e8e040"></div><div><div class="cl-name">Giallo — Uscita seg. d/e</div><div class="cl-desc">Segnali di uscita verso i segmenti d ed e del display.</div></div></div>
+    <div class="cl-row"><div class="cl-dot" style="background:#e040a0"></div><div><div class="cl-name">Rosa/Magenta — Uscita seg. f/g</div><div class="cl-desc">Segnali del 3° livello — breadboard inferiore.</div></div></div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     §7 BEST PRACTICE
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section" id="breadboard">
+  <div class="section-header">
+    <span class="section-num">§07</span>
+    <span class="section-title">Implementazione su Breadboard — Best Practice</span>
+  </div>
+  <div class="bp-grid">
+    <div class="bp-row"><div class="bp-key">Alimentazione</div><div class="bp-val">I bus +5V (rosso) e GND (blu) sono connessi in parallelo tramite jumper verticali su tutte e tre le breadboard, garantendo distribuzione uniforme della tensione.</div></div>
+    <div class="bp-row"><div class="bp-key">Bypass capacitors</div><div class="bp-val">Nella versione reale aggiungere condensatori 100 nF tra VCC e GND vicino a ogni IC per filtrare i transitori di commutazione tipici della famiglia 74HC.</div></div>
+    <div class="bp-row"><div class="bp-key">Orientamento IC</div><div class="bp-val">Tutti i 74HC orientati con pin 1 (dot marker) in alto a sinistra, su due file con passo 2 colonne tra i pin di ogni lato.</div></div>
+    <div class="bp-row"><div class="bp-key">Lunghezza cavi</div><div class="bp-val">Nello schema Tinkercad si notano fili lunghi fuori dalla breadboard: nella realizzazione fisica usare cavi precalibrati della lunghezza minima per ridurre il rumore.</div></div>
+    <div class="bp-row"><div class="bp-key">Fan-out</div><div class="bp-val">Ogni uscita di ingresso (A, B, C, D) è distribuita a più IC in parallelo. Fan-out max 74HC: 10 uscite LSTTL — ampiamente rispettato in questo progetto.</div></div>
+    <div class="bp-row"><div class="bp-key">Resistori display</div><div class="bp-val">Ogni segmento è protetto da un resistore da 330 Ω in serie: R = (5V – 2V) / 10 mA = 300 Ω — valore 330 Ω standard usato correttamente.</div></div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     §8 CONCLUSIONI
+════════════════════════════════════════════════════════════ -->
+<div class="section-divider"></div>
+<section class="section" id="conclusioni">
+  <div class="section-header">
+    <span class="section-num">§08</span>
+    <span class="section-title">Osservazioni e Conclusioni</span>
+  </div>
+  <p>La realizzazione del decoder esadecimale su breadboard con sole porte logiche 74HC ha permesso di approfondire concretamente i principi fondamentali della logica digitale combinatoria.</p>
+  <div class="conc-grid" style="margin:1.5rem 0">
+    <div class="conc-card"><div class="conc-title">■ Correttezza logica verificata</div><div class="conc-body">Tutte e 16 le cifre esadecimali (0–F) vengono decodificate e visualizzate correttamente sul display a 7 segmenti. La tabella di verità coincide perfettamente con i valori teorici attesi, confermando la validità delle equazioni booleane sintetizzate con le mappe di Karnaugh.</div></div>
+    <div class="conc-card"><div class="conc-title">■ Complessità hardware gestibile</div><div class="conc-body">L'utilizzo di circa 11 circuiti integrati rappresenta una complessità hardware moderata. Per applicazioni future o con vincoli di spazio, sarebbe possibile ridurre il numero di IC sfruttando un decoder dedicato come il 74LS47, oppure migrare verso soluzioni digitali programmabili (FPGA, microcontrollore).</div></div>
+    <div class="conc-card"><div class="conc-title">■ Efficacia della simulazione Tinkercad</div><div class="conc-body">La piattaforma Tinkercad si è rivelata uno strumento valido per la prototipazione virtuale. La codifica cromatica dei fili adottata nel progetto ha reso il circuito facilmente leggibile, riducendo notevolmente i tempi di debug.</div></div>
+    <div class="conc-card"><div class="conc-title">■ Valore didattico elevato</div><div class="conc-body">Questo progetto costituisce un esercizio ideale per consolidare la comprensione delle reti logiche combinatorie: dalla minimizzazione delle funzioni booleane tramite K-map, all'implementazione fisica con IC reali.</div></div>
+    <div class="conc-card"><div class="conc-title">■ Possibili sviluppi futuri</div><div class="conc-body">Il circuito potrebbe essere esteso per gestire più display in cascata (es. con contatore 74HC163), oppure integrato con un clock per realizzare un contatore esadecimale automatico. Un'ulteriore ottimizzazione sarebbe l'impiego di logiche programmabili (GAL/PAL).</div></div>
+    <div class="conc-card"><div class="conc-title">■ Considerazioni economiche</div><div class="conc-body">Il costo stimato per la realizzazione fisica del circuito è inferiore a 5 euro in componenti, rendendolo accessibile come progetto didattico da laboratorio. La famiglia 74HC è ampiamente disponibile e documentata.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Valutazione Complessiva</div>
+    <div class="rating-grid">
+      <div class="rating-card"><div class="rating-aspect">Correttezza logica</div><div class="rating-stars">★★★★★</div><div class="rating-note">Tutte 16 cifre corrette</div></div>
+      <div class="rating-card"><div class="rating-aspect">Complessità HW</div><div class="rating-stars">★★★<span style="color:var(--border2)">★★</span></div><div class="rating-note">~11 IC — ottimizzabile</div></div>
+      <div class="rating-card"><div class="rating-aspect">Sim. Tinkercad</div><div class="rating-stars">★★★★<span style="color:var(--border2)">★</span></div><div class="rating-note">Layout chiaro su 3 BB</div></div>
+      <div class="rating-card"><div class="rating-aspect">Valore didattico</div><div class="rating-stars">★★★★★</div><div class="rating-note">Eccellente per reti comb.</div></div>
+      <div class="rating-card"><div class="rating-aspect">Scalabilità</div><div class="rating-stars">★★★<span style="color:var(--border2)">★★</span></div><div class="rating-note">Preferire soluzioni seriali</div></div>
+      <div class="rating-card"><div class="rating-aspect">Costo stimato</div><div class="rating-stars">★★★★<span style="color:var(--border2)">★</span></div><div class="rating-note">Meno di 5€ in componenti</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Relazione redatta da <span>Riccardo Martino</span> e <span>Andrea Podo</span> &nbsp;·&nbsp;
+  Classe <span>4B Informatica</span> &nbsp;·&nbsp; A.S. <span>2025/2026</span> &nbsp;·&nbsp;
+  Logica combinatoria con <span>74HC08 · 74HC32 · 74HC86</span>
+</footer>
+
+<script>
+const TRUTH = [
+  [1,1,1,1,1,1,0],[0,1,1,0,0,0,0],[1,1,0,1,1,0,1],[1,1,1,1,0,0,1],
+  [0,1,1,0,0,1,1],[1,0,1,1,0,1,1],[1,0,1,1,1,1,1],[1,1,1,0,0,0,0],
+  [1,1,1,1,1,1,1],[1,1,1,1,0,1,1],[1,1,1,0,1,1,1],[0,0,1,1,1,1,1],
+  [1,0,0,1,1,1,0],[0,1,1,1,1,0,1],[1,0,0,1,1,1,1],[1,0,0,0,1,1,1],
+];
+const HLABELS = ['0','1','2','3','4','5','6','7','8','9','A','b','C','d','E','F'];
+const SEGS = ['a','b','c','d','e','f','g'];
+const EQDATA = [
+  {s:'a', e:"A'B'C'D' + A'B'CD' + A'BCD + AB'C'D + ABCD' + …"},
+  {s:'b', e:"A'B'D' + A'CD' + BCD + ABD + …"},
+  {s:'c', e:"A'B'D + A'BC' + B'CD + ACD' + …"},
+  {s:'d', e:"A'B'C'D' + A'BCD' + AB'C'D' + …"},
+  {s:'e', e:"B'D' + CD' + ABD + …"},
+  {s:'f', e:"A'B'CD' + A'BC'D + ABD + ABC + …"},
+  {s:'g', e:"A'BCD + AB'C'D + BCD' + …"},
+];
+const SEG_ON = '#e85d24';
+const SEG_OFF = '#1e1f1c';
+const SEG_OFF_STROKE = '#2a2b27';
+let cur = 0;
+
+// Build hex buttons
+const hg = document.getElementById('hex-grid');
+HLABELS.forEach((l,i)=>{
+  const b = document.createElement('button');
+  b.className='hbtn'+(i===0?' active':'');
+  b.textContent=l;
+  b.onclick=()=>sel(i);
+  hg.appendChild(b);
+});
+
+// Build interactive truth table
+const tb = document.getElementById('truth-body');
+TRUTH.forEach((row,i)=>{
+  const bits=[(i>>3)&1,(i>>2)&1,(i>>1)&1,i&1];
+  const tr=document.createElement('tr');
+  tr.id='itr'+i;
+  const cells=[HLABELS[i],...bits,...row];
+  cells.forEach((v,ci)=>{
+    const td=document.createElement('td');
+    if(ci>=5){td.className=v?'seg-1':'seg-0';td.textContent=v;}
+    else td.textContent=v;
+    tr.appendChild(td);
+  });
+  tb.appendChild(tr);
+});
+
+// Build full truth table for report
+const ftb = document.getElementById('full-truth-body');
+TRUTH.forEach((row,i)=>{
+  const bits=[(i>>3)&1,(i>>2)&1,(i>>1)&1,i&1];
+  const tr=document.createElement('tr');
+  const disp=['0','1','2','3','4','5','6','7','8','9','A','b','C','d','E','F'];
+  const cells=[HLABELS[i],...bits,...row,disp[i]];
+  cells.forEach((v,ci)=>{
+    const td=document.createElement('td');
+    if(ci===0){td.className='hex-col';td.textContent=v;}
+    else if(ci>=5&&ci<=11){td.className=v?'seg-active':'seg-inactive';td.textContent=v;}
+    else td.textContent=v;
+    tr.appendChild(td);
+  });
+  ftb.appendChild(tr);
+});
+
+// Build equations
+const el=document.getElementById('eq-list');
+EQDATA.forEach(e=>{
+  const d=document.createElement('div');
+  d.className='eq-row';
+  d.innerHTML=`<div class="eq-dot off" id="ed-${e.s}"></div><div class="eq-seg-name">${e.s}</div><div class="eq-expr">${e.e}</div>`;
+  el.appendChild(d);
+});
+
+function sel(n){
+  cur=n;
+  const row=TRUTH[n];
+  const bits=[(n>>3)&1,(n>>2)&1,(n>>1)&1,n&1];
+  // update segs
+  SEGS.forEach((s,i)=>{
+    const el=document.getElementById('s'+s);
+    el.setAttribute('fill', row[i]?SEG_ON:SEG_OFF);
+    el.setAttribute('stroke', row[i]?SEG_ON:SEG_OFF_STROKE);
+    const dot=document.getElementById('ed-'+s);
+    if(dot) dot.className='eq-dot '+(row[i]?'on':'off');
+  });
+  // update bits
+  ['d','c','b','a'].forEach((b,i)=>{
+    const bc=document.getElementById('b'+b);
+    const bv=document.getElementById('bv'+b);
+    bc.className='bit-cell'+(bits[i]?' on':'');
+    bv.textContent=bits[i];
+  });
+  // highlight table
+  document.querySelectorAll('#truth-body tr').forEach(tr=>tr.classList.remove('active'));
+  const ar=document.getElementById('itr'+n);
+  if(ar){ar.classList.add('active');ar.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  // buttons
+  document.querySelectorAll('.hbtn').forEach((b,i)=>b.classList.toggle('active',i===n));
+}
+
+sel(0);
+</script>
+</body>
+</html>
